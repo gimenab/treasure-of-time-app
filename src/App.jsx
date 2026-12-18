@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { todayKey } from './date.js'
 import { copy } from './copy.js'
 import { loadState, saveState } from './storage.js'
+import { applyDueTasks, editableCategories, editableTasks, scheduleTaskChanges } from './tasks.js'
 import Notice from './Notice.jsx'
+import Editor from './Editor.jsx'
 import Setup from './Setup.jsx'
 import Home from './Home.jsx'
 import Timer from './Timer.jsx'
@@ -41,6 +43,12 @@ export default function App() {
     // oxlint-disable-next-line react/set-state-in-effect
     setSaveFailed(!saveState(state))
   }, [state])
+
+  // A task change saved yesterday starts today (CR-04). Also covers the app staying open at midnight.
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
+    setState((s) => applyDueTasks(s, dayKey))
+  }, [dayKey])
 
   const [view, setView] = useState('home')
   const [restoredDate, setRestoredDate] = useState(null)
@@ -92,6 +100,16 @@ export default function App() {
           onBack={() => setView('home')}
           onRestored={onRestored}
         />
+      ) : view === 'edit' ? (
+        <Editor
+          categories={editableCategories(state)}
+          tasks={editableTasks(state)}
+          onSave={(plan) => {
+            setState((s) => scheduleTaskChanges(s, plan, dayKey))
+            setView('home')
+          }}
+          onCancel={() => setView('home')}
+        />
       ) : view === 'moments' ? (
         <Moments moments={state.moments} setState={setState} onBack={() => setView('home')} />
       ) : (
@@ -101,6 +119,7 @@ export default function App() {
           dayKey={dayKey}
           onOpenTreasure={() => setView('treasure')}
           onOpenMoments={() => setView('moments')}
+          onEditTasks={() => setView('edit')}
         />
       )}
       {saveFailed && (
