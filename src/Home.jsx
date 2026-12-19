@@ -21,7 +21,7 @@ function useGlowKey(value) {
 // Home (B-07): "Your treasure" and "minutes lived" in short, at most one card, today's list
 // "minutes lived" opens the moments screen (B-11, founder's change 2026-11-18).
 // No streaks, nothing that resets, no random rewards, no weekly targets (C-09).
-export default function Home({ state, setState, dayKey, onOpenTreasure, onOpenMoments }) {
+export default function Home({ state, setState, dayKey, onOpenTreasure, onOpenMoments, onEditTasks }) {
   const t = copy.home
   const card = pickCard(state, dayKey)
   const close = (id) => setState((s) => closeCard(s, id, dayKey))
@@ -63,7 +63,7 @@ export default function Home({ state, setState, dayKey, onOpenTreasure, onOpenMo
         <PendingCard state={state} setState={setState} dayKey={dayKey} onClose={() => close('pending')} />
       )}
 
-      <Today state={state} setState={setState} dayKey={dayKey} />
+      <Today state={state} setState={setState} dayKey={dayKey} onEditTasks={onEditTasks} />
     </div>
   )
 }

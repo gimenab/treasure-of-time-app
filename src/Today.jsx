@@ -4,10 +4,13 @@ import {
   DAY_BONUS,
   DIFFICULT_MINUTES,
   addDifficult,
+  doneStepIds,
   getDay,
   removeDifficult,
   scheduledTasks,
+  stepsOf,
   toggleDifficult,
+  toggleStep,
   toggleTask,
   yesterdaySuggestions,
 } from './day.js'
@@ -16,7 +19,7 @@ const t = copy.today
 
 // Today's list (B-04 to B-06): routine tasks scheduled for today, difficult tasks and
 // yesterday's unfinished difficult task as an inline suggestion.
-export default function Today({ state, setState, dayKey }) {
+export default function Today({ state, setState, dayKey, onEditTasks }) {
   const [draft, setDraft] = useState('')
   const [writing, setWriting] = useState(false)
   const [open, setOpen] = useState(true)
@@ -64,6 +67,13 @@ export default function Today({ state, setState, dayKey }) {
               minutes={task.minutes}
               done={day.done.includes(task.id)}
               onToggle={() => apply((s) => toggleTask(s, dayKey, task.id))}
+              meta={state.categories?.find((c) => c.id === task.category)?.name}
+              steps={stepsOf(task).map((st) => ({
+                id: st.id,
+                title: st.title,
+                done: doneStepIds(day, task).includes(st.id),
+              }))}
+              onToggleStep={(stepId) => apply((s) => toggleStep(s, dayKey, task.id, stepId))}
             />
           ))}
           {day.difficult.map((d) => (
@@ -78,6 +88,13 @@ export default function Today({ state, setState, dayKey }) {
             />
           ))}
         </ul>
+
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 text-sm">
+          <button onClick={onEditTasks} className="font-medium text-accent underline">
+            {t.editTasks}
+          </button>
+          {state.tasksNext && <span className="text-muted">{t.changesPending}</span>}
+        </div>
 
         {total > 0 && (
           <p className="mt-3 text-sm text-muted">
@@ -133,39 +150,70 @@ export default function Today({ state, setState, dayKey }) {
   )
 }
 
-function Row({ title, minutes, done, badge, onToggle, onRemove }) {
+function Row({ title, minutes, done, badge, meta, steps = [], onToggle, onToggleStep, onRemove }) {
+  const stepsDone = steps.filter((x) => x.done).length
   return (
-    <li className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3 shadow-sm">
-      <button
-        onClick={onToggle}
-        aria-pressed={done}
-        className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 ${
-          done ? 'border-accent bg-accent text-paper' : 'border-ink/25'
-        }`}
-      >
-        {done && '✓'}
-      </button>
-      <span className={`flex-1 ${done ? 'text-muted line-through' : ''}`}>
-        {title}
-        {badge && (
-          <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs text-ink">
-            {badge}
-          </span>
-        )}
-      </span>
-      {done ? (
-        <button onClick={onToggle} className="text-sm text-muted underline">
-          {t.undo}
+    <li className="rounded-2xl bg-card px-4 py-3 shadow-sm">
+      <div className="flex items-center gap-3">
+        <button
+          onClick={onToggle}
+          aria-pressed={done}
+          aria-label={title}
+          className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 ${
+            done ? 'border-accent bg-accent text-paper' : 'border-ink/25'
+          }`}
+        >
+          {done && '✓'}
         </button>
-      ) : (
-        <>
-          {onRemove && (
-            <button onClick={onRemove} className="text-sm text-muted underline">
-              {t.remove}
-            </button>
+        <span className={`flex-1 ${done ? 'text-muted line-through' : ''}`}>
+          {title}
+          {badge && (
+            <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs text-ink">
+              {badge}
+            </span>
           )}
-          <span className="text-sm text-muted">{copy.min(minutes)}</span>
-        </>
+          {(meta || steps.length > 0) && (
+            <span className="block text-xs text-muted no-underline">
+              {[meta, steps.length > 0 && t.steps(stepsDone, steps.length)].filter(Boolean).join(' · ')}
+            </span>
+          )}
+        </span>
+        {done ? (
+          <button onClick={onToggle} className="text-sm text-muted underline">
+            {t.undo}
+          </button>
+        ) : (
+          <>
+            {onRemove && (
+              <button onClick={onRemove} className="text-sm text-muted underline">
+                {t.remove}
+              </button>
+            )}
+            <span className="text-sm text-muted">{copy.min(minutes)}</span>
+          </>
+        )}
+      </div>
+      {steps.length > 0 && (
+        <ul className="mt-2 space-y-1 pl-10">
+          {steps.map((st) => (
+            <li key={st.id}>
+              <button
+                onClick={() => onToggleStep(st.id)}
+                aria-pressed={st.done}
+                className="flex items-center gap-2 text-left text-sm"
+              >
+                <span
+                  className={`flex size-5 shrink-0 items-center justify-center rounded border-2 text-xs ${
+                    st.done ? 'border-accent bg-accent text-paper' : 'border-ink/25'
+                  }`}
+                >
+                  {st.done && '✓'}
+                </span>
+                <span className={st.done ? 'text-muted line-through' : ''}>{st.title}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
     </li>
   )

@@ -2,13 +2,9 @@ import { useState } from 'react'
 import { CATALOG, CATEGORIES, CUSTOM_MINUTES } from './catalog.js'
 import { copy } from './copy.js'
 import { todayKey } from './date.js'
+import { newRepeat, repeatOk } from './repeat.js'
 
 const t = copy.setup
-
-const newRepeat = () => ({ type: 'daily', days: [], date: todayKey() })
-
-// A repeat is valid unless "some days" has no day picked.
-const repeatOk = (r) => r.type !== 'days' || r.days.length > 0
 
 // First visit (B-03, C-10): the only step. Pick from the catalog, set how each repeats,
 // optionally add custom routine tasks. No questionnaire.
@@ -17,6 +13,7 @@ export default function Setup({ onDone }) {
   const [custom, setCustom] = useState([]) // { id, title, minutes, repeat }
   const [draft, setDraft] = useState('')
   const [draftMinutes, setDraftMinutes] = useState(5)
+  const [draftCategory, setDraftCategory] = useState(null)
 
   const toggle = (id) =>
     setPicked((p) => {
@@ -30,12 +27,13 @@ export default function Setup({ onDone }) {
 
   const addCustom = () => {
     const title = draft.trim()
-    if (!title) return
+    if (!title || !draftCategory) return
     setCustom((c) => [
       ...c,
-      { id: `custom-${Date.now()}`, title, minutes: draftMinutes, repeat: newRepeat() },
+      { id: `custom-${Date.now()}`, title, minutes: draftMinutes, repeat: newRepeat(), category: draftCategory },
     ])
     setDraft('')
+    setDraftCategory(null)
   }
 
   const setCustomRepeat = (id, repeat) =>
@@ -50,7 +48,7 @@ export default function Setup({ onDone }) {
       custom: false,
       repeat: picked[task.id],
     })),
-    ...custom.map((x) => ({ ...x, category: 'custom', custom: true })),
+    ...custom.map((x) => ({ ...x, custom: true })),
   ]
   const canFinish = all.length > 0 && all.every((x) => repeatOk(x.repeat))
 
@@ -120,6 +118,15 @@ export default function Setup({ onDone }) {
             maxLength={60}
             className="w-full rounded-lg border border-ink/15 px-3 py-2"
           />
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted">{t.customCategory}</span>
+            {CATEGORIES.map((cat) => (
+              <Chip key={cat} active={draftCategory === cat} onClick={() => setDraftCategory(cat)}>
+                {t.categoryShort[cat]}
+              </Chip>
+            ))}
+          </div>
+          {draft.trim() && !draftCategory && <p className="mt-1 text-sm text-accent">{t.pickCategory}</p>}
           <div className="mt-2 flex items-center gap-2 text-sm">
             <span className="text-muted">{t.customMinutes}</span>
             {CUSTOM_MINUTES.map((m) => (
@@ -130,7 +137,7 @@ export default function Setup({ onDone }) {
           </div>
           <button
             onClick={addCustom}
-            disabled={!draft.trim()}
+            disabled={!draft.trim() || !draftCategory}
             className="mt-3 rounded-full border border-ink px-4 py-1.5 text-sm disabled:opacity-40"
           >
             {t.customAdd}
@@ -149,7 +156,7 @@ export default function Setup({ onDone }) {
   )
 }
 
-function RepeatPicker({ value, onChange }) {
+export function RepeatPicker({ value, onChange }) {
   const toggleDay = (day) =>
     onChange({
       ...value,
@@ -195,7 +202,7 @@ function RepeatPicker({ value, onChange }) {
   )
 }
 
-function Chip({ active, onClick, children }) {
+export function Chip({ active, onClick, children }) {
   return (
     <button
       type="button"

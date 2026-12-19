@@ -23,10 +23,19 @@ export function scheduledTasks(tasks, key) {
 }
 
 export function emptyDay() {
-  return { done: [], difficult: [], bonus: false }
+  return { done: [], difficult: [], bonus: false, steps: {} }
 }
 
-export const getDay = (state, key) => state.days?.[key] ?? emptyDay()
+// Days saved before steps existed have no `steps`.
+export const getDay = (state, key) => {
+  const day = state.days?.[key]
+  return day ? { steps: {}, ...day } : emptyDay()
+}
+
+// Steps of a task and the ones ticked on a day (CR-04). Minutes are earned per task, not per step.
+export const stepsOf = (task) => task.steps ?? []
+export const doneStepIds = (day, task) =>
+  (day.steps?.[task.id] ?? []).filter((id) => stepsOf(task).some((s) => s.id === id))
 
 const withDay = (state, key, day) => ({ ...state, days: { ...state.days, [key]: day } })
 
@@ -56,11 +65,10 @@ function settleBonus(state, key, day) {
   return withDay(state, key, day)
 }
 
-// Mark or undo a routine task (B-05). Undo only exists for the same day, never below 0.
-export function toggleTask(state, key, taskId) {
-  const task = state.tasks.find((t) => t.id === taskId)
-  const day = getDay(state, key)
-  const marked = day.done.includes(taskId)
+// Marks or undoes a task with the day already holding its final steps. `done` is the wanted state.
+function applyDone(state, key, task, day, done) {
+  const marked = day.done.includes(task.id)
+  if (done === marked) return settleBonus(state, key, day)
   const next = countTask(
     {
       ...state,
@@ -68,8 +76,32 @@ export function toggleTask(state, key, taskId) {
     },
     marked ? -1 : 1,
   )
-  const done = marked ? day.done.filter((id) => id !== taskId) : [...day.done, taskId]
-  return settleBonus(next, key, { ...day, done })
+  const doneList = marked ? day.done.filter((id) => id !== task.id) : [...day.done, task.id]
+  return settleBonus(next, key, { ...day, done: doneList })
+}
+
+// Mark or undo a routine task (B-05). Undo only exists for the same day, never below 0.
+// A task with steps: ticking it ticks all its steps, unticking it clears them.
+export function toggleTask(state, key, taskId) {
+  const task = state.tasks.find((t) => t.id === taskId)
+  const day = getDay(state, key)
+  const marked = day.done.includes(taskId)
+  const steps = stepsOf(task)
+  const nextDay = steps.length
+    ? { ...day, steps: { ...day.steps, [taskId]: marked ? [] : steps.map((s) => s.id) } }
+    : day
+  return applyDone(state, key, task, nextDay, !marked)
+}
+
+// Tick or untick one step. The task is completed when its last step is ticked, and taken back
+// (same rule as undo) when a step is unticked.
+export function toggleStep(state, key, taskId, stepId) {
+  const task = state.tasks.find((t) => t.id === taskId)
+  const day = getDay(state, key)
+  const current = doneStepIds(day, task)
+  const next = current.includes(stepId) ? current.filter((id) => id !== stepId) : [...current, stepId]
+  const complete = stepsOf(task).length > 0 && stepsOf(task).every((s) => next.includes(s.id))
+  return applyDone(state, key, task, { ...day, steps: { ...day.steps, [taskId]: next } }, complete)
 }
 
 // Difficult task (B-06): written in the user's own words, +20, more than one allowed.

@@ -1,5 +1,7 @@
 // Everything is saved in this browser only (SOW v3, C-21). No server.
 import { CATALOG, OLD_CUSTOM_MINUTES, SCALE } from './catalog.js'
+import { todayKey } from './date.js'
+import { applyDueTasks, defaultCategories, migrateLegacy } from './tasks.js'
 
 const KEY = 'treasure-time:v1'
 
@@ -9,7 +11,11 @@ export function emptyState() {
     scale: SCALE, // minute values in use (catalog.js)
     setupDone: false,
     noticeSeen: false,
-    tasks: [], // { id, title, category, minutes, custom, repeat: { type, days, date } }
+    tasks: [], // { id, title, category (a category id), minutes, custom, repeat: { type, days, date }, steps: [{ id, title }] }
+    categories: defaultCategories(), // [{ id, name }], editable (CR-04)
+    tasksNext: null, // edited plan that starts on tasksNextFrom (CR-04)
+    categoriesNext: null,
+    tasksNextFrom: null, // "YYYY-MM-DD"
     treasure: 0, // minutes earned and not yet used
     minutesLived: 0, // only grows (B-10)
     timer: null, // { minutes, endsAt, leftMs, finished, used } while taking time (B-09)
@@ -21,11 +27,19 @@ export function emptyState() {
   }
 }
 
+// Brings a saved state up to date. States saved before CR-04 have no `categories`: they get the
+// four default ones and their tasks move over. Then any task change whose day has come applies.
+function hydrate(raw) {
+  const legacy = !Array.isArray(raw.categories)
+  const state = toCurrentScale({ ...emptyState(), scale: 1, ...raw })
+  return applyDueTasks(legacy ? migrateLegacy(state) : state, todayKey())
+}
+
 export function loadState() {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return emptyState()
-    return toCurrentScale({ ...emptyState(), scale: 1, ...JSON.parse(raw) })
+    return hydrate(JSON.parse(raw))
   } catch {
     return emptyState()
   }
@@ -58,7 +72,7 @@ export function parseBackup(text) {
       Array.isArray(state.tasks) &&
       Number.isFinite(state.treasure) &&
       typeof state.days === 'object'
-    return valid ? toCurrentScale({ ...emptyState(), scale: 1, ...state }) : null
+    return valid ? hydrate(state) : null
   } catch {
     return null
   }
