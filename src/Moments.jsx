@@ -6,34 +6,30 @@ import WildcardIcon from './WildcardIcon.jsx'
 
 const t = copy.feed
 
-// "Your moments" screen (B-11, moved off the home by the founder's change, 2026-11-18):
-// a polaroid grid, two per row, newest first. A place to look back:
-// no counts, no streaks, no "you have not posted" messages (C-18).
-export default function Moments({ moments, setState, onBack }) {
+// "Mi bitácora" (B-11), the first thing on the home (CR-06): the polaroids of the original design
+// (white frame, date and note under the picture), now three per row, newest first. A place to look
+// back: no counts, no streaks, no "you have not posted" messages (C-18). Tap one to read it.
+export default function Moments({ moments, setState }) {
   const list = [...(moments ?? [])].sort((a, b) => b.at - a.at)
   const [open, setOpen] = useState(null)
 
   return (
     <div>
-      <button onClick={onBack} className="text-sm text-muted underline">
-        ← {t.back}
-      </button>
-      <h1 className="mt-4 font-display text-accent text-3xl">{t.title}</h1>
       {list.length === 0 ? (
-        <p className="mt-2 text-sm text-muted">{t.empty}</p>
+        <p className="mt-4 text-sm text-muted">{t.empty}</p>
       ) : (
-        <ul className="mt-4 grid grid-cols-2 gap-3">
+        <ul className="mt-4 grid grid-cols-3 gap-2">
           {list.map((m) => (
             <li key={m.id} className="flex">
               <button
                 onClick={() => setOpen(m)}
-                className="flex w-full flex-col rounded-sm bg-card p-2 pb-3 text-left shadow-md"
+                className="flex w-full flex-col rounded-sm bg-card p-1.5 pb-2 text-left shadow-md"
               >
                 <div className="relative">
                   {m.photo ? (
                     <img src={m.photo} alt="" className="aspect-square w-full object-cover" />
                   ) : (
-                    <p className="line-clamp-6 aspect-square w-full overflow-hidden bg-accent-soft p-3 font-display text-accent text-xl leading-tight">
+                    <p className="line-clamp-6 aspect-square w-full overflow-hidden bg-accent-soft p-1.5 font-display text-accent text-[0.8rem] leading-tight">
                       {m.note}
                     </p>
                   )}
@@ -41,18 +37,18 @@ export default function Moments({ moments, setState, onBack }) {
                     <span
                       title={t.wildcard}
                       aria-label={t.wildcard}
-                      className="absolute left-1 top-1 flex rounded-full bg-accent p-1 text-white"
+                      className="absolute left-0.5 top-0.5 flex rounded-full bg-accent p-0.5 text-white"
                     >
-                      <WildcardIcon className="h-4 w-4" />
+                      <WildcardIcon className="h-3 w-3" />
                     </span>
                   )}
-                  <span className="absolute bottom-1 right-1 rounded-full bg-ink/75 px-2 py-0.5 font-display text-sm text-paper">
+                  <span className="absolute bottom-0.5 right-0.5 rounded-full bg-ink/75 px-1.5 py-px font-display text-[0.7rem] text-paper">
                     {t.minutes(m.minutes)}
                   </span>
                 </div>
-                <p className="mt-2 font-display text-sm text-muted">{formatDate(m.day)}</p>
-                {/* Same space under every card, so text-only moments are as tall as photo ones. */}
-                <p className="mt-0.5 line-clamp-2 min-h-10 font-display">{m.photo ? m.note : ''}</p>
+                <p className="mt-1.5 font-display text-xs text-muted">{formatDate(m.day)}</p>
+                {/* Same space under every polaroid, so text-only moments are as tall as photo ones. */}
+                <p className="mt-0.5 line-clamp-2 min-h-8 font-display text-xs leading-tight">{m.photo ? m.note : ''}</p>
               </button>
             </li>
           ))}
