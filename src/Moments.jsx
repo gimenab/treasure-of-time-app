@@ -6,9 +6,9 @@ import WildcardIcon from './WildcardIcon.jsx'
 
 const t = copy.feed
 
-// "Mi bitácora" (B-11), now the first thing on the home (CR-06): a grid like a private profile,
-// three per row with almost no gap, newest first. A place to look back: no counts, no streaks,
-// no "you have not posted" messages (C-18). Tap a moment to read it.
+// "Mi bitácora" (B-11), the first thing on the home (CR-06): the polaroids of the original design
+// (white frame, date and note under the picture), now three per row, newest first. A place to look
+// back: no counts, no streaks, no "you have not posted" messages (C-18). Tap one to read it.
 export default function Moments({ moments, setState }) {
   const list = [...(moments ?? [])].sort((a, b) => b.at - a.at)
   const [open, setOpen] = useState(null)
@@ -18,33 +18,37 @@ export default function Moments({ moments, setState }) {
       {list.length === 0 ? (
         <p className="mt-4 text-sm text-muted">{t.empty}</p>
       ) : (
-        <ul className="mt-1 grid grid-cols-3 gap-0.5">
+        <ul className="mt-4 grid grid-cols-3 gap-2">
           {list.map((m) => (
-            <li key={m.id}>
+            <li key={m.id} className="flex">
               <button
                 onClick={() => setOpen(m)}
-                aria-label={t.meta(formatDate(m.day), m.minutes)}
-                className="relative block aspect-square w-full overflow-hidden bg-accent-soft text-left"
+                className="flex w-full flex-col rounded-sm bg-card p-1.5 pb-2 text-left shadow-md"
               >
-                {m.photo ? (
-                  <img src={m.photo} alt="" className="size-full object-cover" />
-                ) : (
-                  <p className="line-clamp-6 size-full overflow-hidden p-2 font-display text-accent text-sm leading-tight">
-                    {m.note}
-                  </p>
-                )}
-                {m.wildcard && (
-                  <span
-                    title={t.wildcard}
-                    aria-label={t.wildcard}
-                    className="absolute left-1 top-1 flex rounded-full bg-accent p-0.5 text-white"
-                  >
-                    <WildcardIcon className="h-3.5 w-3.5" />
+                <div className="relative">
+                  {m.photo ? (
+                    <img src={m.photo} alt="" className="aspect-square w-full object-cover" />
+                  ) : (
+                    <p className="line-clamp-6 aspect-square w-full overflow-hidden bg-accent-soft p-1.5 font-display text-accent text-[0.8rem] leading-tight">
+                      {m.note}
+                    </p>
+                  )}
+                  {m.wildcard && (
+                    <span
+                      title={t.wildcard}
+                      aria-label={t.wildcard}
+                      className="absolute left-0.5 top-0.5 flex rounded-full bg-accent p-0.5 text-white"
+                    >
+                      <WildcardIcon className="h-3 w-3" />
+                    </span>
+                  )}
+                  <span className="absolute bottom-0.5 right-0.5 rounded-full bg-ink/75 px-1.5 py-px font-display text-[0.7rem] text-paper">
+                    {t.minutes(m.minutes)}
                   </span>
-                )}
-                <span className="absolute bottom-1 right-1 rounded-full bg-ink/75 px-1.5 py-0.5 font-display text-xs text-paper">
-                  {t.minutes(m.minutes)}
-                </span>
+                </div>
+                <p className="mt-1.5 font-display text-xs text-muted">{formatDate(m.day)}</p>
+                {/* Same space under every polaroid, so text-only moments are as tall as photo ones. */}
+                <p className="mt-0.5 line-clamp-2 min-h-8 font-display text-xs leading-tight">{m.photo ? m.note : ''}</p>
               </button>
             </li>
           ))}
