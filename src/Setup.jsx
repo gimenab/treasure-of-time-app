@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CATALOG, CATEGORIES, CUSTOM_MINUTES } from './catalog.js'
+import CategoryIcon from './CategoryIcon.jsx'
 import { copy } from './copy.js'
 import { todayKey } from './date.js'
 import { newRepeat, repeatOk } from './repeat.js'
@@ -59,8 +60,9 @@ export default function Setup({ onDone }) {
 
       {CATEGORIES.map((cat) => (
         <section key={cat} className="mt-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
-            {t.categories[cat]}
+          <h2 className="flex items-center gap-2 font-semibold">
+            <CategoryIcon id={cat} />
+            {t.categoryShort[cat]}
           </h2>
           <ul className="mt-2 space-y-2">
             {CATALOG.filter((task) => task.category === cat).map((task) => (

@@ -13,12 +13,6 @@ export const copy = {
   setup: {
     title: 'Elegí tus tareas',
     intro: 'Marcá las que quieras hacer y cuándo se repiten. Podés cambiarlas más adelante.',
-    categories: {
-      health: 'Salud · Cuidarme',
-      home: 'Hogar · Sostener mi espacio',
-      work: 'Trabajo',
-      study: 'Estudio · Aprender',
-    },
     categoryShort: { health: 'Salud', home: 'Hogar', work: 'Trabajo', study: 'Estudio' },
     repeat: {
       daily: 'Todos los días',
