@@ -206,6 +206,11 @@ export const copy = {
 
   saveFailed: 'No se pudo guardar: el navegador se quedó sin espacio. Exportá una copia desde "Tu tesoro" para no perder nada.',
 
+  dayProgress: {
+    title: 'Tu día por categoría',
+    label: (name, percent) => `${name}: ${percent}%`,
+  },
+
   today: {
     title: 'Hoy',
     progress: (done, total) => `${done} de ${total}`,

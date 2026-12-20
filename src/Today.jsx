@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { copy } from './copy.js'
+import DayProgress from './DayProgress.jsx'
 import {
   DAY_BONUS,
   DIFFICULT_MINUTES,
@@ -58,6 +59,8 @@ export default function Today({ state, setState, dayKey, onEditTasks }) {
         {total === 0 && (
           <p className="mt-2 text-sm text-muted">{t.empty}</p>
         )}
+
+        <DayProgress state={state} dayKey={dayKey} />
 
         <ul className="mt-2 space-y-2">
           {routine.map((task) => (
