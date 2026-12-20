@@ -108,6 +108,9 @@ export const copy = {
     open: 'Ver',
     openMoments: 'Mi bitácora',
     close: 'Cerrar',
+    view: 'Ver',
+    tabLog: 'Bitácora',
+    tabAgenda: 'Agenda',
   },
 
   treasure: {
@@ -183,12 +186,10 @@ export const copy = {
   },
 
   feed: {
-    title: 'Mi bitácora',
     empty: 'Acá van a aparecer los momentos que registres. Completá tareas, tomate tu tiempo y contá qué hiciste con él.',
     meta: (date, n) => `${date} · ${n} min`,
     wildcard: 'Comodín',
     minutes: (n) => `${n} min`,
-    back: 'Volver',
     close: 'Cerrar',
     delete: 'Borrar este momento',
     deleteConfirm: (n) => `¿Borrar este momento? Sus ${n} min se restan de tus minutos vividos.`,

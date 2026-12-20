@@ -8,7 +8,6 @@ import Editor from './Editor.jsx'
 import Setup from './Setup.jsx'
 import Home from './Home.jsx'
 import Timer from './Timer.jsx'
-import Moments from './Moments.jsx'
 import Treasure, { DataSection, RestoredModal } from './Treasure.jsx'
 
 // Current local day. Re-checked every minute and when the app comes back to the foreground,
@@ -51,6 +50,7 @@ export default function App() {
   }, [dayKey])
 
   const [view, setView] = useState('home')
+  const [homeTab, setHomeTab] = useState('log') // the log first; stays on the agenda while she edits tasks
   const [restoredDate, setRestoredDate] = useState(null)
   const closeRestored = useCallback(() => setRestoredDate(null), [])
   // After a restore: straight to the home, with a confirmation that closes on its own.
@@ -110,15 +110,14 @@ export default function App() {
           }}
           onCancel={() => setView('home')}
         />
-      ) : view === 'moments' ? (
-        <Moments moments={state.moments} setState={setState} onBack={() => setView('home')} />
       ) : (
         <Home
           state={state}
           setState={setState}
           dayKey={dayKey}
           onOpenTreasure={() => setView('treasure')}
-          onOpenMoments={() => setView('moments')}
+          tab={homeTab}
+          onTab={setHomeTab}
           onEditTasks={() => setView('edit')}
         />
       )}
