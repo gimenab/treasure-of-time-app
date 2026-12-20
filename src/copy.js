@@ -13,12 +13,6 @@ export const copy = {
   setup: {
     title: 'Elegí tus tareas',
     intro: 'Marcá las que quieras hacer y cuándo se repiten. Podés cambiarlas más adelante.',
-    categories: {
-      health: 'Salud · Cuidarme',
-      home: 'Hogar · Sostener mi espacio',
-      work: 'Trabajo',
-      study: 'Estudio · Aprender',
-    },
     categoryShort: { health: 'Salud', home: 'Hogar', work: 'Trabajo', study: 'Estudio' },
     repeat: {
       daily: 'Todos los días',
@@ -205,6 +199,11 @@ export const copy = {
   appName: 'Treasure Time',
 
   saveFailed: 'No se pudo guardar: el navegador se quedó sin espacio. Exportá una copia desde "Tu tesoro" para no perder nada.',
+
+  dayProgress: {
+    title: 'Tu día por categoría',
+    label: (name, percent) => `${name}: ${percent}%`,
+  },
 
   today: {
     title: 'Hoy',

@@ -21,7 +21,6 @@ describe('catalog (CR-04)', () => {
     expect(new Set(CATALOG.map((t) => t.id)).size).toBe(CATALOG.length)
     for (const cat of CATEGORIES) {
       expect(CATALOG.some((t) => t.category === cat)).toBe(true)
-      expect(copy.setup.categories[cat]).toBeTruthy()
       expect(copy.setup.categoryShort[cat]).toBeTruthy()
     }
   })
