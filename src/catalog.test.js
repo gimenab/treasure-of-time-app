@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { CATALOG, CATEGORIES, CUSTOM_MINUTES, TASK_MINUTES } from './catalog.js'
+import { CATALOG, CATEGORIES, CUSTOM_MINUTES, TAGS, TASK_MINUTES } from './catalog.js'
 import { copy } from './copy.js'
 
-describe('catalog (CR-04)', () => {
+describe('catalog (CR-04, CR-07)', () => {
   it('has the four categories, in order', () => {
-    expect(CATEGORIES).toEqual(['health', 'home', 'work', 'study'])
+    expect(CATEGORIES).toEqual(['health', 'home', 'work', 'art'])
   })
 
   it('every task has a valid category, a title and a value within the scale', () => {
@@ -25,11 +25,15 @@ describe('catalog (CR-04)', () => {
     }
   })
 
-  it('keeps the 16 tasks from before and adds two for Study', () => {
-    const before = ['water','meds','pause','walk','bed','dishes','cook','pending','focus','study','reply','call','chats','bill','appointment','papers']
-    for (const id of before) expect(CATALOG.some((t) => t.id === id)).toBe(true)
-    expect(CATALOG).toHaveLength(18)
-    expect(CATALOG.filter((t) => t.category === 'study').map((t) => t.id)).toEqual(['read', 'review', 'study'])
+  it('keeps the 18 tasks from before; Art has the three study ones and two new', () => {
+    const before = ['water','meds','pause','walk','bed','dishes','cook','pending','focus','study','reply','call','chats','bill','appointment','papers','read','review']
+    for (const id of before) expect(CATALOG.some((x) => x.id === id)).toBe(true)
+    expect(CATALOG).toHaveLength(20)
+    expect(CATALOG.filter((x) => x.category === 'art').map((x) => x.id)).toEqual(['sketch', 'create', 'read', 'review', 'study'])
+  })
+
+  it('has the three tags, each with a name', () => {
+    expect(TAGS).toEqual(['crown', 'gold', 'agenda'])
   })
 
   it('every catalog value is on the scale the editor offers', () => {

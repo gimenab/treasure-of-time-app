@@ -17,8 +17,9 @@ export default function TakeTime({ state, setState }) {
   if (max <= 0) {
     return (
       <>
-        <p className="mt-4 text-sm text-muted">{t.empty}</p>
+        <p className="mt-3 text-sm text-muted">{t.empty}</p>
         {wildcard}
+        <Reminders state={state} setState={setState} />
       </>
     )
   }
@@ -31,9 +32,8 @@ export default function TakeTime({ state, setState }) {
     }`
 
   return (
-    <section className="mt-4 rounded-2xl bg-card p-5 shadow-sm">
-      <h2 className="font-display text-accent text-xl">{t.title}</h2>
-      <p className="text-sm text-muted">{t.hint}</p>
+    <section>
+      <p className="mt-1 text-sm text-muted">{t.hint}</p>
 
       <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={() => setPicked(max)} className={chip(picked === max)}>
@@ -74,7 +74,23 @@ export default function TakeTime({ state, setState }) {
         {t.start(valid && minutes)}
       </button>
       {wildcard}
+      <Reminders state={state} setState={setState} />
     </section>
+  )
+}
+
+// Switch for the reminders at 8 and 20 h (CR-07).
+function Reminders({ state, setState }) {
+  return (
+    <label className="mt-4 flex items-start gap-2 border-t border-ink/10 pt-3 text-sm text-muted">
+      <input
+        type="checkbox"
+        checked={!state.remindersOff}
+        onChange={(e) => setState((s) => ({ ...s, remindersOff: !e.target.checked }))}
+        className="mt-0.5 size-4"
+      />
+      {t.remindersLabel}
+    </label>
   )
 }
 

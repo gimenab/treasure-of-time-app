@@ -13,7 +13,7 @@ export const copy = {
   setup: {
     title: 'Elegí tus tareas',
     intro: 'Marcá las que quieras hacer y cuándo se repiten. Podés cambiarlas más adelante.',
-    categoryShort: { health: 'Salud', home: 'Hogar', work: 'Trabajo', study: 'Estudio' },
+    categoryShort: { health: 'Salud', home: 'Hogar', work: 'Trabajo', art: 'Arte' },
     repeat: {
       daily: 'Todos los días',
       days: 'Algunos días',
@@ -36,7 +36,7 @@ export const copy = {
 
   editor: {
     title: 'Mis tareas',
-    intro: 'Categorías, tareas y pasos: todo se puede cambiar. Los cambios empiezan mañana y los minutos que ya ganaste no se tocan.',
+    intro: 'Categorías, tareas, pasos y etiquetas: todo se puede cambiar. Las etiquetas y las categorías se aplican ya; el resto empieza mañana. Los minutos que ya ganaste no se tocan.',
     categoryName: 'Nombre de la categoría',
     addCategory: 'Agregar categoría',
     newCategory: 'Nueva categoría',
@@ -53,6 +53,7 @@ export const copy = {
     removeTask: 'Borrar tarea',
     minutes: 'Cuánto vale',
     category: 'Categoría',
+    tagsLabel: 'Etiquetas',
     steps: 'Pasos',
     stepsCount: (n) => `${n} ${n === 1 ? 'paso' : 'pasos'}`,
     addStep: 'Agregar paso',
@@ -79,6 +80,8 @@ export const copy = {
     cook: 'Cocinar algo simple',
     pending: 'Responder pendientes',
     focus: 'Bloque de foco (25 min)',
+    sketch: 'Dibujar o pintar (15 min)',
+    create: 'Crear algo nuevo (30 min)',
     review: 'Repasar apuntes (15 min)',
     read: 'Leer algo de lo que estoy aprendiendo (15 min)',
     study: 'Estudiar (30 min)',
@@ -111,6 +114,9 @@ export const copy = {
     view: 'Ver',
     tabLog: 'Bitácora',
     tabAgenda: 'Agenda',
+    tabWeeks: 'Semanas',
+    takeButton: 'Tomar tiempo',
+    takeAvailable: (n) => (n > 0 ? `${n} min para vos` : 'Sin minutos por ahora'),
   },
 
   treasure: {
@@ -134,6 +140,8 @@ export const copy = {
     deleteConfirm: 'Se borra todo y la app vuelve a empezar de cero. No se puede deshacer. Si querés, exportá una copia antes.',
     deleteYes: 'Borrar todo',
     cancel: 'Cancelar',
+    deleteTitle: '¿Borrar todos tus datos?',
+    restoreTitle: '¿Restaurar esta copia?',
   },
 
   take: {
@@ -146,6 +154,7 @@ export const copy = {
     empty: 'Todavía no tenés minutos. Cuando completes tareas, vas a poder tomarlos acá.',
     wildcard: (n) => `Usar comodín (${n} min)`,
     wildcardHint: 'Para un día difícil: minutos sin haberlos ganado. Tenés 1.',
+    remindersLabel: 'Avisarme a las 8 y a las 20 h, al abrir la app',
     wildcardNext: (n) => `El próximo comodín llega después de ${n === 1 ? '1 tarea' : `${n} tareas`}.`,
   },
 
@@ -204,6 +213,45 @@ export const copy = {
   dayProgress: {
     title: 'Tu día por categoría',
     label: (name, percent) => `${name}: ${percent}%`,
+  },
+
+  tags: {
+    label: 'Etiquetas',
+    crown: { name: 'Diamante corona', short: 'Corona' },
+    gold: { name: 'Lingotes de oro', short: 'Oro' },
+    agenda: { name: 'Agenda', short: 'Agenda' },
+  },
+
+  reminder: {
+    title: 'Es un buen momento para vos',
+    body: (n) => `Tenés ${n} min para tomarte. ¿Los usás ahora?`,
+    takeNow: 'Tomar tiempo',
+    later: 'Más tarde',
+    off: 'No avisarme más',
+  },
+
+  weeks: {
+    title: (a, b) => `Semana del ${a} al ${b}`,
+    current: 'Esta semana, hasta hoy',
+    tasks: (done, total) => `${done} de ${total} tareas`,
+    areas: 'Áreas',
+    tagsTitle: 'Etiquetas',
+    none: '—',
+    empty: 'Todavía no hay tareas en esta semana.',
+    hint: 'Para etiquetar tareas, usá "Editar mis tareas" en la agenda: se aplica a toda la semana.',
+    previous: 'Semanas anteriores',
+  },
+
+  newTask: {
+    open: 'Agregar tarea',
+    title: 'Nueva tarea',
+    name: 'Nombre de la tarea',
+    namePlaceholder: 'Por ejemplo: llamar a mamá',
+    category: 'Categoría',
+    minutes: 'Cuánto vale',
+    save: 'Agregar',
+    startsToday: 'Aparece hoy.',
+    startsTomorrow: 'Empieza mañana, porque hoy ya completaste todo.',
   },
 
   today: {

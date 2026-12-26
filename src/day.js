@@ -14,8 +14,11 @@ export function yesterdayKey(key) {
 }
 
 // Routine tasks scheduled for a given day (B-04).
+// A task can start on a later day (`from`) and stop on a day (`until`, set when it is removed).
 export function scheduledTasks(tasks, key) {
-  return tasks.filter(({ repeat }) => {
+  return tasks.filter(({ repeat, from, until }) => {
+    if (from && key < from) return false
+    if (until && key > until) return false
     if (repeat.type === 'daily') return true
     if (repeat.type === 'days') return repeat.days.includes(weekday(key))
     return repeat.date === key

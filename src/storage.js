@@ -2,6 +2,7 @@
 import { CATALOG, OLD_CUSTOM_MINUTES, SCALE } from './catalog.js'
 import { todayKey } from './date.js'
 import { applyDueTasks, defaultCategories, migrateLegacy } from './tasks.js'
+import { closeWeeks } from './weeks.js'
 
 const KEY = 'treasure-time:v1'
 
@@ -16,6 +17,10 @@ export function emptyState() {
     tasksNext: null, // edited plan that starts on tasksNextFrom (CR-04)
     categoriesNext: null,
     tasksNextFrom: null, // "YYYY-MM-DD"
+    retired: [], // tasks that were removed: { ...task, until } so past weeks still count them (CR-07)
+    weeks: {}, // finished weeks, saved as they were: "YYYY-MM-DD" (Monday) -> summary (CR-07)
+    lastReminder: null, // "YYYY-MM-DD-08" or "YYYY-MM-DD-20": the last reminder shown (CR-07)
+    remindersOff: false,
     treasure: 0, // minutes earned and not yet used
     minutesLived: 0, // only grows (B-10)
     timer: null, // { minutes, endsAt, leftMs, finished, used } while taking time (B-09)
@@ -32,7 +37,8 @@ export function emptyState() {
 function hydrate(raw) {
   const legacy = !Array.isArray(raw.categories)
   const state = toCurrentScale({ ...emptyState(), scale: 1, ...raw })
-  return applyDueTasks(legacy ? migrateLegacy(state) : state, todayKey())
+  const key = todayKey()
+  return closeWeeks(applyDueTasks(legacy ? migrateLegacy(state) : state, key), key)
 }
 
 export function loadState() {

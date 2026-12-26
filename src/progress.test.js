@@ -65,11 +65,11 @@ describe('progress of a category', () => {
     expect(by(s).work.level).toBe('low')
   })
 
-  it('two thirds of the tasks is 66%: two icons? no, one: it is under 75', () => {
-    let s = state([task('a', 'study'), task('b', 'study'), task('c', 'study')])
+  it('two thirds of the tasks is 66%: still under 75', () => {
+    let s = state([task('a', 'art'), task('b', 'art'), task('c', 'art')])
     s = toggleTask(toggleTask(s, KEY, 'a'), KEY, 'b')
-    expect(by(s).study.percent).toBe(66)
-    expect(by(s).study.level).toBe('half')
+    expect(by(s).art.percent).toBe(66)
+    expect(by(s).art.level).toBe('half')
   })
 
   it('3 of 4 tasks is 75%: two grey icons', () => {

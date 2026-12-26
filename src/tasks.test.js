@@ -30,7 +30,7 @@ describe('plan changes start tomorrow (CR-04)', () => {
     const s = scheduleTaskChanges(base(), plan([water, walk], cats), MON)
     expect(s.tasksNextFrom).toBe(TUE)
     expect(scheduledTasks(applyDueTasks(s, MON).tasks, MON).map((t) => t.id)).toEqual(['water'])
-    expect(applyDueTasks(s, MON).categories).toHaveLength(4)
+    expect(applyDueTasks(s, MON).categories).toHaveLength(5) // categories apply at once
     const tomorrow = applyDueTasks(s, TUE)
     expect(scheduledTasks(tomorrow.tasks, TUE).map((t) => t.id)).toEqual(['water', 'walk'])
     expect(tomorrow.categories.map((c) => c.name)).toContain('Arte')
@@ -143,9 +143,9 @@ describe('data from before CR-04 is migrated on load', () => {
     })
     expect(s.tasks.map((t) => [t.id, t.category])).toEqual([
       ['reply', 'work'], ['call', 'health'], ['chats', 'home'], ['bill', 'home'],
-      ['appointment', 'health'], ['papers', 'home'], ['study', 'study'], ['water', 'health'],
+      ['appointment', 'health'], ['papers', 'home'], ['study', 'art'], ['water', 'health'],
     ])
-    expect(s.categories.map((c) => c.name)).toEqual(['Salud', 'Hogar', 'Trabajo', 'Estudio'])
+    expect(s.categories.map((c) => c.name)).toEqual(['Salud', 'Hogar', 'Trabajo', 'Arte'])
   })
 
   it('old custom tasks (category "custom") are left without one for the editor to ask', () => {
