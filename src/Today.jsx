@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CategoryIcon from './CategoryIcon.jsx'
 import { copy } from './copy.js'
 import DayProgress from './DayProgress.jsx'
 import {
@@ -15,6 +16,8 @@ import {
   toggleTask,
   yesterdaySuggestions,
 } from './day.js'
+import NewTask from './NewTask.jsx'
+import { addTaskNow, startsToday } from './tasks.js'
 
 const t = copy.today
 
@@ -24,6 +27,8 @@ export default function Today({ state, setState, dayKey, onEditTasks }) {
   const [draft, setDraft] = useState('')
   const [writing, setWriting] = useState(false)
   const [open, setOpen] = useState(true)
+  const [adding, setAdding] = useState(false)
+  const [addedNote, setAddedNote] = useState('')
   const day = getDay(state, dayKey)
   const routine = scheduledTasks(state.tasks, dayKey)
   const suggestions = yesterdaySuggestions(state, dayKey)
@@ -71,6 +76,7 @@ export default function Today({ state, setState, dayKey, onEditTasks }) {
               done={day.done.includes(task.id)}
               onToggle={() => apply((s) => toggleTask(s, dayKey, task.id))}
               meta={state.categories?.find((c) => c.id === task.category)?.name}
+              tags={task.tags}
               steps={stepsOf(task).map((st) => ({
                 id: st.id,
                 title: st.title,
@@ -92,12 +98,27 @@ export default function Today({ state, setState, dayKey, onEditTasks }) {
           ))}
         </ul>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          <button onClick={() => setAdding(true)} className="font-medium text-accent underline">
+            + {copy.newTask.open}
+          </button>
           <button onClick={onEditTasks} className="font-medium text-accent underline">
             {t.editTasks}
           </button>
           {state.tasksNext && <span className="text-muted">{t.changesPending}</span>}
         </div>
+        {addedNote && <p className="mt-1 text-sm text-muted">{addedNote}</p>}
+        {adding && (
+          <NewTask
+            categories={state.categories}
+            onClose={() => setAdding(false)}
+            onAdd={(task) => {
+              setAddedNote(startsToday(state, dayKey) ? copy.newTask.startsToday : copy.newTask.startsTomorrow)
+              setState((s) => addTaskNow(s, task, dayKey))
+              setAdding(false)
+            }}
+          />
+        )}
 
         {total > 0 && (
           <p className="mt-3 text-sm text-muted">
@@ -153,7 +174,7 @@ export default function Today({ state, setState, dayKey, onEditTasks }) {
   )
 }
 
-function Row({ title, minutes, done, badge, meta, steps = [], onToggle, onToggleStep, onRemove }) {
+function Row({ title, minutes, done, badge, meta, tags = [], steps = [], onToggle, onToggleStep, onRemove }) {
   const stepsDone = steps.filter((x) => x.done).length
   return (
     <li className="rounded-2xl bg-card px-4 py-3 shadow-sm">
@@ -170,6 +191,15 @@ function Row({ title, minutes, done, badge, meta, steps = [], onToggle, onToggle
         </button>
         <span className={`flex-1 ${done ? 'text-muted line-through' : ''}`}>
           {title}
+          {tags.length > 0 && (
+            <span className="ml-2 inline-flex gap-0.5 align-middle">
+              {tags.map((id) => (
+                <span key={id} title={copy.tags[id]?.name} className="inline-flex">
+                  <CategoryIcon id={id} className="size-4" />
+                </span>
+              ))}
+            </span>
+          )}
           {badge && (
             <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs text-ink">
               {badge}

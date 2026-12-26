@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { CATALOG, TASK_MINUTES } from './catalog.js'
+import CategoryIcon from './CategoryIcon.jsx'
+import { CATALOG, TAGS, TASK_MINUTES } from './catalog.js'
 import { copy } from './copy.js'
 import { newRepeat, repeatOk } from './repeat.js'
 import { Chip, RepeatPicker } from './Setup.jsx'
+import { categoryFor } from './tasks.js'
 
 const t = copy.editor
 const uid = (prefix) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
@@ -18,7 +20,7 @@ const moveItem = (list, i, dir) => {
 // The caller saves the result as a plan that starts tomorrow.
 export default function Editor({ categories: initialCategories, tasks: initialTasks, onSave, onCancel }) {
   const [categories, setCategories] = useState(initialCategories)
-  const [tasks, setTasks] = useState(() => initialTasks.map((x) => ({ ...x, steps: x.steps ?? [] })))
+  const [tasks, setTasks] = useState(() => initialTasks.map((x) => ({ ...x, steps: x.steps ?? [], tags: x.tags ?? [] })))
   const [openId, setOpenId] = useState(null)
   const [removingId, setRemovingId] = useState(null) // category being deleted
   const [moveTarget, setMoveTarget] = useState(null)
@@ -33,7 +35,7 @@ export default function Editor({ categories: initialCategories, tasks: initialTa
   const changeTask = (id, patch) => setTasks((l) => l.map((x) => (x.id === id ? { ...x, ...patch } : x)))
   const addTask = (category) => {
     const id = uid('task')
-    setTasks((l) => [...l, { id, title: '', category, minutes: 3, custom: true, repeat: newRepeat(), steps: [] }])
+    setTasks((l) => [...l, { id, title: '', category, minutes: 3, custom: true, repeat: newRepeat(), steps: [], tags: [] }])
     setOpenId(id)
   }
   const moveTask = (id, dir) =>
@@ -67,11 +69,12 @@ export default function Editor({ categories: initialCategories, tasks: initialTa
       {
         id: c.id,
         title: copy.tasks[c.id],
-        category: catIds.includes(c.category) ? c.category : categories[0].id,
+        category: categoryFor(categories, c.category),
         minutes: c.minutes,
         custom: false,
         repeat: newRepeat(),
         steps: [],
+        tags: [],
       },
     ])
 
@@ -227,14 +230,14 @@ export default function Editor({ categories: initialCategories, tasks: initialTa
 }
 
 function TaskCard({ task, categories, open, onToggle, onChange, onSteps, onMove, first, last, onRemove }) {
-  const repeatText = task.repeat.type === 'daily' ? copy.setup.repeat.daily : copy.setup.repeat.some
+  const repeatText = copy.setup.repeat[task.repeat.type] ?? copy.setup.repeat.daily
   return (
     <li className="rounded-2xl bg-card p-3 shadow-sm">
       <div className="flex items-center gap-2">
         <button onClick={onToggle} aria-expanded={open} className="min-w-0 flex-1 text-left">
           <span className="block truncate">{task.title.trim() || t.untitled}</span>
           <span className="block text-xs text-muted">
-            {[copy.min(task.minutes), repeatText, task.steps.length > 0 && t.stepsCount(task.steps.length)]
+            {[copy.min(task.minutes), repeatText, task.tags.length > 0 && task.tags.map((id) => copy.tags[id].short).join(', '), task.steps.length > 0 && t.stepsCount(task.steps.length)]
               .filter(Boolean)
               .join(' · ')}
           </span>
@@ -273,6 +276,23 @@ function TaskCard({ task, categories, open, onToggle, onChange, onSteps, onMove,
             {categories.map((c) => (
               <Chip key={c.id} active={task.category === c.id} onClick={() => onChange({ category: c.id })}>
                 {c.name}
+              </Chip>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-muted">{t.tagsLabel}</span>
+            {TAGS.map((id) => (
+              <Chip
+                key={id}
+                active={task.tags.includes(id)}
+                onClick={() =>
+                  onChange({ tags: task.tags.includes(id) ? task.tags.filter((x) => x !== id) : [...task.tags, id] })
+                }
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <CategoryIcon id={id} className="size-4" />
+                  {copy.tags[id].short}
+                </span>
               </Chip>
             ))}
           </div>

@@ -27,7 +27,7 @@ export default function Moments({ moments, setState }) {
               >
                 <div className="relative">
                   {m.photo ? (
-                    <img src={m.photo} alt="" className="aspect-square w-full object-cover" />
+                    <img src={m.photo} alt="" className="aspect-square w-full object-cover object-[50%_25%]" />
                   ) : (
                     <p className="line-clamp-6 aspect-square w-full overflow-hidden bg-accent-soft p-1.5 font-display text-accent text-[0.8rem] leading-tight">
                       {m.note}
@@ -81,7 +81,9 @@ function MomentModal({ moment, onClose, onDelete }) {
         className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-sm bg-card p-3 pb-4 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        {moment.photo && <img src={moment.photo} alt="" className="w-full" />}
+        {moment.photo && (
+          <img src={moment.photo} alt="" className="max-h-[60dvh] w-full bg-ink/5 object-contain" />
+        )}
         <p className="mt-3 text-sm text-muted">
           {t.meta(formatDate(moment.day), moment.minutes)}
           {moment.wildcard && ` · ${t.wildcard}`}

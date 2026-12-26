@@ -48,7 +48,7 @@ export default function Register({ momentDay, onRegister, onSkip, skipLabel = t.
 
       {photo ? (
         <div className="mt-2">
-          <img src={photo} alt="" className="max-h-48 rounded-lg" />
+          <img src={photo} alt="" className="max-h-64 max-w-full rounded-lg object-contain" />
           <button onClick={() => setPhoto(null)} className="mt-1 text-sm text-muted underline">
             {t.removePhoto}
           </button>

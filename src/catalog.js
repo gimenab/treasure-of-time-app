@@ -2,7 +2,13 @@
 // added by her 2026-11-20, CR-03). CR-04 (2026-12-17, from the UAT): four categories, Messages
 // and Errands removed, Study added. Task ids do not change, so saved tasks keep working.
 // Values follow the brief's examples, max +15. Titles live in copy.js.
-export const CATEGORIES = ['health', 'home', 'work', 'study']
+// CR-07: the fourth category is Art (it was Study). Saved data with a "study" category keeps working:
+// it uses the Art icon, and the catalog tasks go to it (see categoryFor in tasks.js).
+export const CATEGORIES = ['health', 'home', 'work', 'art']
+export const CATEGORY_ALIASES = { art: ['study'] }
+
+// Tags to measure by week (CR-07): crown diamond, gold bars, agenda.
+export const TAGS = ['crown', 'gold', 'agenda']
 
 export const CATALOG = [
   { id: 'water', category: 'health', minutes: 1 },
@@ -20,9 +26,11 @@ export const CATALOG = [
   { id: 'reply', category: 'work', minutes: 1 },
   { id: 'pending', category: 'work', minutes: 3 },
   { id: 'focus', category: 'work', minutes: 10 },
-  { id: 'read', category: 'study', minutes: 3 },
-  { id: 'review', category: 'study', minutes: 5 },
-  { id: 'study', category: 'study', minutes: 10 },
+  { id: 'sketch', category: 'art', minutes: 5 },
+  { id: 'create', category: 'art', minutes: 10 },
+  { id: 'read', category: 'art', minutes: 3 },
+  { id: 'review', category: 'art', minutes: 5 },
+  { id: 'study', category: 'art', minutes: 10 },
 ]
 
 // Values a task can take when created or edited: the scale of the catalog (CR-04, every task is editable).

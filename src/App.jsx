@@ -8,7 +8,8 @@ import Editor from './Editor.jsx'
 import Setup from './Setup.jsx'
 import Home from './Home.jsx'
 import Timer from './Timer.jsx'
-import Treasure, { DataSection, RestoredModal } from './Treasure.jsx'
+import { DataSection, RestoredModal } from './Treasure.jsx'
+import { closeWeeks } from './weeks.js'
 
 // Current local day. Re-checked every minute and when the app comes back to the foreground,
 // so the list resets at midnight even if the app stays open (B-04).
@@ -43,10 +44,11 @@ export default function App() {
     setSaveFailed(!saveState(state))
   }, [state])
 
-  // A task change saved yesterday starts today (CR-04). Also covers the app staying open at midnight.
+  // A task change saved yesterday starts today (CR-04), and the week that just ended is saved
+  // (CR-07). Also covers the app staying open at midnight.
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
-    setState((s) => applyDueTasks(s, dayKey))
+    setState((s) => closeWeeks(applyDueTasks(s, dayKey), dayKey))
   }, [dayKey])
 
   const [view, setView] = useState('home')
@@ -72,7 +74,7 @@ export default function App() {
         )}
         <Setup
           onDone={(tasks) => {
-            update({ tasks, setupDone: true })
+            update({ tasks: tasks.map((x) => ({ ...x, from: dayKey })), setupDone: true })
             setView('home')
           }}
         />
@@ -92,14 +94,6 @@ export default function App() {
       <AppName />
       {state.timer ? (
         <Timer state={state} setState={setState} dayKey={dayKey} />
-      ) : view === 'treasure' ? (
-        <Treasure
-          state={state}
-          setState={setState}
-          dayKey={dayKey}
-          onBack={() => setView('home')}
-          onRestored={onRestored}
-        />
       ) : view === 'edit' ? (
         <Editor
           categories={editableCategories(state)}
@@ -115,7 +109,7 @@ export default function App() {
           state={state}
           setState={setState}
           dayKey={dayKey}
-          onOpenTreasure={() => setView('treasure')}
+          onRestored={onRestored}
           tab={homeTab}
           onTab={setHomeTab}
           onEditTasks={() => setView('edit')}
