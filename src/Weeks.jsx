@@ -5,6 +5,7 @@ import Notes from './Notes.jsx'
 import { levelOf } from './progress.js'
 import { monthsList, weeksList } from './weeks.js'
 
+
 const t = copy.weeks
 
 // A meter: the icon in the state its percentage asks for, and the percentage under it.
