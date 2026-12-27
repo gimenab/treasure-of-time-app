@@ -6,7 +6,7 @@ import { TAGS } from './catalog.js'
 import { todayKey } from './date.js'
 import { getDay, scheduledTasks } from './day.js'
 import { taskProgress, toPercent } from './progress.js'
-import { monthsList, weeksList } from './weeks.js'
+import { monthsList } from './weeks.js'
 
 export function addDays(key, n) {
   const d = new Date(`${key}T12:00:00`)
