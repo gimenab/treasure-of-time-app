@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CategoryIcon, { MeterIcon } from './CategoryIcon.jsx'
+import { monthsList, weeksList } from './weeks.js'
 import { copy } from './copy.js'
 import Notes from './Notes.jsx'
 import { levelOf } from './progress.js'
