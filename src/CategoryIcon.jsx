@@ -2,6 +2,8 @@
 // One style for all: the same dark grey outline, the same line width, flat colors with one darker
 // shade. They are drawn in a 48 x 48 box from the founder's references (brick wall, coin, two gems,
 // heart and brain, crowned gem, gold bars, notebook).
+import { RING_GLOW, RING_GRADIENT, ringMask } from './ring.js'
+
 const OUT = '#3A3A46'
 const SW = 2.2
 const s = { stroke: OUT, strokeWidth: SW, strokeLinejoin: 'round', strokeLinecap: 'round' }
@@ -167,17 +169,17 @@ export function MeterIcon({ id, level, className = 'size-7' }) {
   if (level === 'high') return <CategoryIcon id={id} state="full" className={className} />
   // 100%: the icon in color with a ring of its own, 3.5 px thick, with some air between them and
   // no background behind it. The ring is a gradient cut out with a mask so the middle stays clear.
-  const cut = 'radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px))'
+  const cut = ringMask(3.5)
   return (
     <span
       className="relative inline-flex shrink-0 items-center justify-center rounded-full"
-      style={{ padding: 6.5, filter: 'drop-shadow(0 0 3px rgba(255, 168, 0, .45))' }}
+      style={{ padding: 6.5, filter: RING_GLOW }}
     >
       <span
         aria-hidden="true"
         className="absolute inset-0 rounded-full"
         style={{
-          background: 'conic-gradient(from 200deg, #FFC107, #FF4F8B, #8E6CEF, #2FB7F0, #FFC107)',
+          background: RING_GRADIENT,
           WebkitMask: cut,
           mask: cut,
         }}
