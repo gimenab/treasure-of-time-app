@@ -231,6 +231,7 @@ export const copy = {
   },
 
   weeks: {
+    sections: { weeks: 'Semanas', months: 'Meses', notes: 'Notas' },
     title: (a, b) => `Semana del ${a} al ${b}`,
     current: 'Esta semana, hasta hoy',
     tasks: (done, total) => `${done} de ${total} tareas`,
@@ -238,8 +239,33 @@ export const copy = {
     tagsTitle: 'Etiquetas',
     none: '—',
     empty: 'Todavía no hay tareas en esta semana.',
-    hint: 'Para etiquetar tareas, usá "Editar mis tareas" en la agenda: se aplica a toda la semana.',
+    hint: 'Cuenta de lunes a viernes. Para etiquetar tareas, usá "Editar mis tareas" en la agenda: se aplica a toda la semana.',
     previous: 'Semanas anteriores',
+    dayLetters: ['L', 'M', 'M', 'J', 'V'],
+    monthNames: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+    monthTitle: (name, year) => `${name} ${year}`,
+    monthCurrent: 'Este mes, hasta hoy',
+    monthHint: 'Suma los días de lunes a viernes de cada mes.',
+    monthEmpty: 'Todavía no hay tareas en este mes.',
+    previousMonths: 'Meses anteriores',
+    dayLabel: (letter, day, percent) => `${letter} ${day}: ${percent === null ? '—' : `${percent}%`}`,
+  },
+
+  notes: {
+    add: 'Agregar nota',
+    newTitle: 'Nueva nota',
+    editTitle: 'Editar nota',
+    placeholder: 'Escribí lo que quieras recordar…',
+    save: 'Guardar',
+    cancel: 'Cancelar',
+    edit: 'Editar nota',
+    delete: 'Borrar nota',
+    deleteTitle: '¿Borrar esta nota?',
+    deleteBody: 'No se puede deshacer.',
+    back: 'Volver',
+    empty: 'Todavía no escribiste notas. Podés guardar lo que quieras recordar de cada semana.',
+    editedOn: (d) => `editada el ${d}`,
+    week: (a, b) => `Semana del ${a} al ${b}`,
   },
 
   newTask: {

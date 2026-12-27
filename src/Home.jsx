@@ -138,7 +138,7 @@ export default function Home({ state, setState, dayKey, tab, onTab, onRestored, 
       <div role="tabpanel">
         {tab === 'log' && <Moments moments={state.moments} setState={setState} />}
         {tab === 'agenda' && <Today state={state} setState={setState} dayKey={dayKey} onEditTasks={onEditTasks} />}
-        {tab === 'weeks' && <Weeks state={state} dayKey={dayKey} />}
+        {tab === 'weeks' && <Weeks state={state} setState={setState} dayKey={dayKey} />}
       </div>
     </div>
   )
