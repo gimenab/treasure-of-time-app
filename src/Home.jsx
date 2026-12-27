@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { closeCard, pickCard } from './cards.js'
-import { HourglassIcon } from './ActionIcons.jsx'
 import { copy } from './copy.js'
 import Modal from './Modal.jsx'
 import Moments from './Moments.jsx'
@@ -60,27 +59,17 @@ export default function Home({ state, setState, dayKey, tab, onTab, onRestored, 
 
   return (
     <div>
-      <div className="flex gap-3">
-        <TreasureCard state={state} setState={setState} dayKey={dayKey} onRestored={onRestored} glowKey={glowKey} />
-        <button
-          onClick={openLog}
-          className="flex-1 rounded-2xl bg-card px-5 py-4 text-left shadow-sm"
-        >
-          <span className="block text-sm text-muted">{t.lived}</span>
-          <span className="font-display text-accent text-3xl">{t.minutes(state.minutesLived)}</span>
-          <span className="mt-1 block text-sm text-muted underline">{t.openMoments}</span>
-        </button>
-      </div>
+      <TreasureCard
+        state={state}
+        setState={setState}
+        dayKey={dayKey}
+        onRestored={onRestored}
+        glowKey={glowKey}
+        onOpenLog={openLog}
+        onTake={() => setTaking(true)}
+        takeDisabled={!!state.timer}
+      />
 
-      <button
-        onClick={() => setTaking(true)}
-        disabled={!!state.timer}
-        className="mt-4 flex w-full items-center justify-center gap-3 rounded-full bg-accent py-3 font-semibold text-paper"
-      >
-        <HourglassIcon />
-        {t.takeButton}
-        <span className="text-sm font-normal opacity-80">· {t.takeAvailable(state.treasure)}</span>
-      </button>
       {taking && (
         <Modal title={copy.take.title} onClose={() => setTaking(false)}>
           <TakeTime state={state} setState={setState} />
@@ -138,7 +127,7 @@ export default function Home({ state, setState, dayKey, tab, onTab, onRestored, 
       <div role="tabpanel">
         {tab === 'log' && <Moments moments={state.moments} setState={setState} />}
         {tab === 'agenda' && <Today state={state} setState={setState} dayKey={dayKey} onEditTasks={onEditTasks} />}
-        {tab === 'weeks' && <Weeks state={state} dayKey={dayKey} />}
+        {tab === 'weeks' && <Weeks state={state} setState={setState} dayKey={dayKey} />}
       </div>
     </div>
   )

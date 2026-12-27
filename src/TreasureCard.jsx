@@ -1,15 +1,18 @@
-import { BackIcon, DownloadIcon, TrashIcon, UploadIcon } from './ActionIcons.jsx'
+import { BackIcon, DownloadIcon, HourglassIcon, TrashIcon, UploadIcon } from './ActionIcons.jsx'
 import { copy } from './copy.js'
 import { formatDate } from './date.js'
-import InfoTip from './InfoTip.jsx'
 import Modal from './Modal.jsx'
+import RingBadge from './RingBadge.jsx'
 import { useDataActions } from './useDataActions.js'
 
 const t = copy.treasure
 
-// The balance and the data controls, right on the home (CR-07): the number first, the three actions
-// as icons under it, and the explanations in tooltips. Delete and restore ask in a dialog.
-export default function TreasureCard({ state, setState, dayKey, onRestored, glowKey }) {
+// Everything about the minutes in one white card (CR-10): the minutes to take, the minutes taken
+// (a ring that links to the log) and the hourglass that opens "take time", three round pieces of the
+// same size; the export, restore and delete icons under them. Delete and restore ask in a dialog.
+const PIECE = 'size-20'
+
+export default function TreasureCard({ state, setState, dayKey, onRestored, glowKey, onOpenLog, onTake, takeDisabled }) {
   const { fileInput, exportCopy, pickFile, askDelete, pending, setPending, message, confirm } = useDataActions({
     state,
     setState,
@@ -17,17 +20,41 @@ export default function TreasureCard({ state, setState, dayKey, onRestored, glow
     onRestored,
   })
 
-  const action = 'inline-flex size-9 items-center justify-center rounded-full border border-ink/20 text-ink'
+  const action = 'inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-ink/20 text-ink'
 
   return (
-    <section className="flex-1 rounded-2xl bg-card px-4 py-4 shadow-sm">
-      <div className="flex items-center gap-1">
-        <span key={glowKey} className={`font-display text-3xl text-accent${glowKey ? ' glow' : ''}`}>
-          {copy.home.minutes(state.treasure)}
-        </span>
-        <InfoTip text={t.body} label={t.title} />
+    <section className="rounded-2xl bg-card px-4 py-4 shadow-sm">
+      <div className="flex items-center justify-between gap-2">
+        <div
+          role="img"
+          aria-label={copy.home.takeAvailable(state.treasure)}
+          title={copy.home.takeAvailable(state.treasure)}
+          className={`flex ${PIECE} shrink-0 flex-col items-center justify-center rounded-full bg-accent-soft`}
+        >
+          <span key={glowKey} className={`font-display text-2xl leading-none text-accent${glowKey ? ' glow' : ''}`}>
+            {state.treasure}
+          </span>
+          <span className="mt-0.5 text-xs text-muted">min</span>
+        </div>
+        <RingBadge
+          className={PIECE}
+          label={`${copy.home.minutes(state.minutesLived)} · ${copy.home.openMoments}`}
+          onClick={onOpenLog}
+        >
+          <span className="font-display text-accent text-2xl">{state.minutesLived}</span>
+          <span className="mt-0.5 text-xs text-muted">min</span>
+        </RingBadge>
+        <button
+          onClick={onTake}
+          disabled={takeDisabled}
+          aria-label={copy.home.takeButton}
+          title={copy.home.takeButton}
+          className={`inline-flex ${PIECE} shrink-0 items-center justify-center rounded-full bg-accent text-paper shadow-md disabled:opacity-40`}
+        >
+          <HourglassIcon className="size-8" />
+        </button>
       </div>
-      <div className="mt-2 flex items-center gap-1.5">
+      <div className="mt-3 flex items-center justify-center gap-3">
         <button onClick={exportCopy} aria-label={t.export} title={t.export} className={action}>
           <DownloadIcon />
         </button>
@@ -37,10 +64,9 @@ export default function TreasureCard({ state, setState, dayKey, onRestored, glow
         <button onClick={askDelete} aria-label={t.delete} title={t.delete} className={action}>
           <TrashIcon />
         </button>
-        <InfoTip text={t.dataHint} label={t.dataTitle} />
         <input ref={fileInput} type="file" accept="application/json,.json" onChange={pickFile} className="hidden" />
       </div>
-      {message && <p className="mt-2 text-xs text-muted">{message}</p>}
+      {message && <p className="mt-2 text-center text-xs text-muted">{message}</p>}
 
       {pending && (
         <Modal title={pending.kind === 'restore' ? t.restoreTitle : t.deleteTitle} onClose={() => setPending(null)}>
