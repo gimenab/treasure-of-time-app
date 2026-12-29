@@ -17,7 +17,7 @@ import {
   yesterdaySuggestions,
 } from './day.js'
 import NewTask from './NewTask.jsx'
-import { addTaskNow, startsToday } from './tasks.js'
+import { addTaskNow } from './tasks.js'
 
 const t = copy.today
 
@@ -113,7 +113,7 @@ export default function Today({ state, setState, dayKey, onEditTasks }) {
             categories={state.categories}
             onClose={() => setAdding(false)}
             onAdd={(task) => {
-              setAddedNote(startsToday(state, dayKey) ? copy.newTask.startsToday : copy.newTask.startsTomorrow)
+              setAddedNote(copy.newTask.startsToday)
               setState((s) => addTaskNow(s, task, dayKey))
               setAdding(false)
             }}

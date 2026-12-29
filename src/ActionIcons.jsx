@@ -33,17 +33,16 @@ export const BackIcon = ({ className = 'size-5' }) => (
   </svg>
 )
 
-export const PencilIcon = ({ className = 'size-5' }) => (
-  <svg {...base} className={className}>
-    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-    <path d="m15 5 4 4" />
-  </svg>
-)
-
-
 export const HourglassIcon = ({ className = 'size-5' }) => (
   <svg {...base} className={className}>
     <path d="M6 3h12M6 21h12" />
     <path d="M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9" />
+  </svg>
+)
+
+export const PencilIcon = ({ className = 'size-5' }) => (
+  <svg {...base} className={className}>
+    <path d="m4 20 1-4L16.5 4.500a2 2 0 0 1 3 3L8 19Z" />
+    <path d="m14.500 6.500 3 3" />
   </svg>
 )

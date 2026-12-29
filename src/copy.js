@@ -36,7 +36,7 @@ export const copy = {
 
   editor: {
     title: 'Mis tareas',
-    intro: 'Categorías, tareas, pasos y etiquetas: todo se puede cambiar. Las etiquetas y las categorías se aplican ya; el resto empieza mañana. Los minutos que ya ganaste no se tocan.',
+    intro: 'Categorías, tareas, pasos y etiquetas: todo se puede cambiar y lo ves al momento. Los minutos que ya ganaste no se tocan.',
     categoryName: 'Nombre de la categoría',
     addCategory: 'Agregar categoría',
     newCategory: 'Nueva categoría',
@@ -273,7 +273,6 @@ export const copy = {
     minutes: 'Cuánto vale',
     save: 'Agregar',
     startsToday: 'Aparece hoy.',
-    startsTomorrow: 'Empieza mañana, porque hoy ya completaste todo.',
   },
 
   today: {

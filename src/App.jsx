@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { todayKey } from './date.js'
 import { copy } from './copy.js'
 import { loadState, saveState } from './storage.js'
-import { applyDueTasks, editableCategories, editableTasks, scheduleTaskChanges } from './tasks.js'
+import { applyDueTasks, applyTaskChanges, editableCategories, editableTasks } from './tasks.js'
 import Notice from './Notice.jsx'
 import Editor from './Editor.jsx'
 import Setup from './Setup.jsx'
@@ -99,7 +99,7 @@ export default function App() {
           categories={editableCategories(state)}
           tasks={editableTasks(state)}
           onSave={(plan) => {
-            setState((s) => scheduleTaskChanges(s, plan, dayKey))
+            setState((s) => applyTaskChanges(s, plan, dayKey))
             setView('home')
           }}
           onCancel={() => setView('home')}
