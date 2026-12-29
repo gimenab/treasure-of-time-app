@@ -26,13 +26,13 @@ export function scheduledTasks(tasks, key) {
 }
 
 export function emptyDay() {
-  return { done: [], difficult: [], bonus: false, steps: {} }
+  return { done: [], difficult: [], bonus: false, steps: {}, paid: {} }
 }
 
 // Days saved before steps existed have no `steps`.
 export const getDay = (state, key) => {
   const day = state.days?.[key]
-  return day ? { steps: {}, ...day } : emptyDay()
+  return day ? { steps: {}, paid: {}, ...day } : emptyDay()
 }
 
 // Steps of a task and the ones ticked on a day (CR-04). Minutes are earned per task, not per step.
@@ -72,15 +72,16 @@ function settleBonus(state, key, day) {
 function applyDone(state, key, task, day, done) {
   const marked = day.done.includes(task.id)
   if (done === marked) return settleBonus(state, key, day)
+  // Undo gives back what was paid when the task was done, even if its value was edited since (CR-11).
+  const paid = day.paid ?? {}
+  const minutes = marked ? (paid[task.id] ?? task.minutes) : task.minutes
   const next = countTask(
-    {
-      ...state,
-      treasure: marked ? Math.max(0, state.treasure - task.minutes) : state.treasure + task.minutes,
-    },
+    { ...state, treasure: marked ? Math.max(0, state.treasure - minutes) : state.treasure + minutes },
     marked ? -1 : 1,
   )
   const doneList = marked ? day.done.filter((id) => id !== task.id) : [...day.done, task.id]
-  return settleBonus(next, key, { ...day, done: doneList })
+  const { [task.id]: _gone, ...rest } = paid
+  return settleBonus(next, key, { ...day, done: doneList, paid: marked ? rest : { ...paid, [task.id]: task.minutes } })
 }
 
 // Mark or undo a routine task (B-05). Undo only exists for the same day, never below 0.

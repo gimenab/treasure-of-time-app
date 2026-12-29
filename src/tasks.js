@@ -1,11 +1,9 @@
-// Categories, tasks, steps and tags, all editable after the first setup (CR-04, CR-07).
-// Tags and categories apply at once (they never change minutes); adding, removing or changing a
-// task in the editor starts tomorrow, so today's list, the day bonus and the minutes already earned
-// never move. A task added from the agenda starts today unless today's bonus is already earned.
+// Categories, tasks, steps and tags, all editable after the first setup (CR-04, CR-07, CR-11).
+// Every change shows at once, and the minutes already earned are never touched.
 import { CATALOG, CATEGORIES, CATEGORY_ALIASES } from './catalog.js'
 import { copy } from './copy.js'
 import { todayKey } from './date.js'
-import { getDay, yesterdayKey } from './day.js'
+import { yesterdayKey } from './day.js'
 
 export const defaultCategories = () =>
   CATEGORIES.map((id) => ({ id, name: copy.setup.categoryShort[id] }))
@@ -23,33 +21,29 @@ export function categoryFor(categories, wanted) {
   return categories.find((c) => names.includes(c.id))?.id ?? categories[0].id
 }
 
-const norm = (t) => ({ ...t, steps: t.steps ?? [], tags: t.tags ?? [] })
-
-// Categories and tags go into effect now; the rest of the plan waits for tomorrow.
-function applyMetaNow(state, { categories, tasks }) {
-  const planned = new Map(tasks.map((t) => [t.id, t]))
+// Saves an edited plan ({ categories, tasks }) and puts it to work at once (CR-11): what you change in
+// a task shows today. Tasks it adds start today; tasks it removes are kept in `retired`, ending
+// yesterday, so the weeks that already happened still count the days they were there. Minutes
+// already earned are not touched. Any plan left pending by an older version is replaced.
+export function applyTaskChanges(state, { categories, tasks }, key) {
+  const before = new Set(state.tasks.map((t) => t.id))
+  const after = new Set(tasks.map((t) => t.id))
   return {
     ...state,
     categories,
-    tasks: state.tasks.map((t) => {
-      const p = planned.get(t.id)
-      return p ? { ...t, category: p.category, tags: p.tags ?? [] } : t
-    }),
+    tasks: tasks.map((t) => (before.has(t.id) ? t : { ...t, from: t.from ?? key })),
+    retired: [
+      ...(state.retired ?? []),
+      ...state.tasks.filter((t) => !after.has(t.id)).map((t) => ({ ...t, until: yesterdayKey(key) })),
+    ],
+    tasksNext: null,
+    categoriesNext: null,
+    tasksNextFrom: null,
   }
 }
 
-// Saves an edited plan ({ categories, tasks }). If nothing else changed, there is no pending plan.
-export function scheduleTaskChanges(state, plan, key) {
-  const now = applyMetaNow(state, plan)
-  const same = JSON.stringify(plan.tasks.map(norm)) === JSON.stringify(now.tasks.map(norm))
-  return same
-    ? { ...now, tasksNext: null, categoriesNext: null, tasksNextFrom: null }
-    : { ...now, tasksNext: plan.tasks, categoriesNext: plan.categories, tasksNextFrom: tomorrowKey(key) }
-}
-
-// Puts a pending plan in place once its day has come. Tasks it adds start that day; tasks it
-// removes are kept in `retired` so the weeks that already happened still count them.
-// Returns the same object if not due.
+// A plan an older version left pending (it used to start the next day) is put in place once its day
+// has come. Returns the same object if not due.
 export function applyDueTasks(state, key) {
   if (!state.tasksNext || !state.tasksNextFrom || key < state.tasksNextFrom) return state
   const from = state.tasksNextFrom
@@ -73,12 +67,9 @@ export function applyDueTasks(state, key) {
 export const editableTasks = (state) => state.tasksNext ?? state.tasks
 export const editableCategories = (state) => state.categoriesNext ?? state.categories
 
-// A task made from the agenda starts today, unless the day's bonus is already earned: then a new
-// task would make a finished day incomplete, so it starts tomorrow.
-export const startsToday = (state, key) => !getDay(state, key).bonus
-
+// A task made from the agenda starts today.
 export function addTaskNow(state, task, key) {
-  const added = { steps: [], tags: [], custom: true, ...task, from: startsToday(state, key) ? key : tomorrowKey(key) }
+  const added = { steps: [], tags: [], custom: true, ...task, from: key }
   return {
     ...state,
     tasks: [...state.tasks, added],

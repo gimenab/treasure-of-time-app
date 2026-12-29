@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { getDay, scheduledTasks, toggleStep, toggleTask } from './day.js'
 import { emptyState, parseBackup } from './storage.js'
 import {
-  applyDueTasks, defaultCategories, editableCategories, editableTasks, migrateLegacy,
-  scheduleTaskChanges, tomorrowKey,
+  applyDueTasks, applyTaskChanges, defaultCategories, editableCategories, editableTasks, migrateLegacy,
+  tomorrowKey,
 } from './tasks.js'
 
 const MON = '2026-12-14'
@@ -24,60 +24,80 @@ describe('tomorrowKey', () => {
   })
 })
 
-describe('plan changes start tomorrow (CR-04)', () => {
-  it('today keeps its list; tomorrow has the new one, categories included', () => {
+describe('task changes show at once (CR-11)', () => {
+  it('a new task and a new category are there today, and the new task starts today', () => {
     const cats = [...defaultCategories(), { id: 'cat-x', name: 'Arte' }]
-    const s = scheduleTaskChanges(base(), plan([water, walk], cats), MON)
-    expect(s.tasksNextFrom).toBe(TUE)
-    expect(scheduledTasks(applyDueTasks(s, MON).tasks, MON).map((t) => t.id)).toEqual(['water'])
-    expect(applyDueTasks(s, MON).categories).toHaveLength(5) // categories apply at once
-    const tomorrow = applyDueTasks(s, TUE)
-    expect(scheduledTasks(tomorrow.tasks, TUE).map((t) => t.id)).toEqual(['water', 'walk'])
-    expect(tomorrow.categories.map((c) => c.name)).toContain('Arte')
-    expect(tomorrow.tasksNext).toBeNull()
-    expect(tomorrow.categoriesNext).toBeNull()
+    const s = applyTaskChanges(base(), plan([water, { ...walk, category: 'cat-x' }], cats), MON)
+    expect(scheduledTasks(s.tasks, MON).map((t) => t.id)).toEqual(['water', 'walk'])
+    expect(s.tasks[1].from).toBe(MON)
+    expect(s.categories.map((c) => c.name)).toContain('Arte')
+    expect(s.tasksNext).toBeNull()
   })
 
-  it('removing a task today does not touch the minutes or the bonus already earned', () => {
+  it('every kind of change shows today: name, minutes, repeat, steps, tags and area', () => {
+    const edited = { ...water, title: 'Dos vasos', minutes: 5, category: 'home', tags: ['gold'], steps: [{ id: 's1', title: 'Llenar' }], repeat: { type: 'days', days: [1], date: MON } } // MON is weekday 1
+    const s = applyTaskChanges(base(), plan([edited]), MON)
+    const [t] = scheduledTasks(s.tasks, MON)
+    expect(t).toMatchObject({ title: 'Dos vasos', minutes: 5, category: 'home', tags: ['gold'] })
+    expect(t.steps).toHaveLength(1)
+    // and the new repeat is in force: the task is not there on a Tuesday
+    expect(scheduledTasks(s.tasks, TUE)).toEqual([])
+  })
+
+  it('a removed task is gone today and is kept for the days it was there', () => {
+    const s = applyTaskChanges(base(), plan([walk]), TUE)
+    expect(scheduledTasks(s.tasks, TUE).map((t) => t.id)).toEqual(['walk'])
+    expect(s.retired).toHaveLength(1)
+    expect(s.retired[0]).toMatchObject({ id: 'water', until: MON })
+  })
+
+  it('removing a task does not touch the minutes or the bonus already earned', () => {
     let s = toggleTask(base(), MON, 'water') // +1 and the +5 bonus
     expect(s.treasure).toBe(6)
-    s = applyDueTasks(scheduleTaskChanges(s, plan([walk]), MON), TUE)
+    s = applyTaskChanges(s, plan([walk]), MON)
     expect(s.treasure).toBe(6)
     expect(getDay(s, MON).bonus).toBe(true)
-    expect(s.tasks.map((t) => t.id)).toEqual(['walk'])
   })
 
-  it('returns the same object when nothing is due, so the app does not re-render', () => {
-    const s = base()
-    expect(applyDueTasks(s, MON)).toBe(s)
-    const pending = scheduleTaskChanges(s, plan([water, walk]), MON)
-    expect(applyDueTasks(pending, MON)).toBe(pending)
+  it('undoing a task gives back what was paid for it, even if its value was edited meanwhile', () => {
+    let s = { ...base(), tasks: [{ ...water, minutes: 3 }, walk] }
+    s = toggleTask(s, MON, 'water') // +3
+    expect(s.treasure).toBe(3)
+    s = applyTaskChanges(s, plan([{ ...water, minutes: 10 }, walk]), MON) // now worth 10
+    s = toggleTask(s, MON, 'water') // undo: back 3, not 10
+    expect(s.treasure).toBe(0)
+    s = toggleTask(s, MON, 'water') // do it again: now pays 10
+    expect(s.treasure).toBe(10)
   })
 
-  it('saving the same plan clears a pending change', () => {
-    const pending = scheduleTaskChanges(base(), plan([water, walk]), MON)
-    const back = scheduleTaskChanges(pending, plan([water]), MON)
-    expect(back.tasksNext).toBeNull()
-    expect(back.categoriesNext).toBeNull()
-    expect(back.tasksNextFrom).toBeNull()
+  it('a task added after the day bonus was earned does not take the bonus away', () => {
+    let s = toggleTask(base(), MON, 'water')
+    expect(s.treasure).toBe(6)
+    s = applyTaskChanges(s, plan([water, walk]), MON)
+    expect(s.treasure).toBe(6)
+    s = toggleTask(s, MON, 'walk') // doing the new one too
+    expect(s.treasure).toBe(6 + 5) // +5 of the task; the bonus stays, it is not given twice
   })
 
-  it('the editor starts from the pending plan when there is one', () => {
-    const pending = scheduleTaskChanges(base(), plan([water, walk], [{ id: 'health', name: 'Cuerpo' }]), MON)
-    expect(editableTasks(pending).map((t) => t.id)).toEqual(['water', 'walk'])
-    expect(editableCategories(pending)).toEqual([{ id: 'health', name: 'Cuerpo' }])
-    expect(editableTasks(base()).map((t) => t.id)).toEqual(['water'])
+  it('saving replaces a plan an older version left pending', () => {
+    const old = { ...base(), tasksNext: [water, walk], tasksNextFrom: TUE }
+    const s = applyTaskChanges(old, plan([water]), MON)
+    expect(s.tasksNext).toBeNull()
+    expect(s.tasksNextFrom).toBeNull()
+    expect(s.tasks.map((t) => t.id)).toEqual(['water'])
   })
 
-  it('applies after several days away, not only the day after', () => {
-    const s = scheduleTaskChanges(base(), plan([walk]), MON)
-    expect(applyDueTasks(s, '2026-12-20').tasks.map((t) => t.id)).toEqual(['walk'])
+  it('a pending plan from an older version still starts on its day, and the editor starts from it', () => {
+    const old = { ...base(), tasksNext: [water, walk], categoriesNext: [{ id: 'health', name: 'Cuerpo' }], tasksNextFrom: TUE }
+    expect(editableTasks(old).map((t) => t.id)).toEqual(['water', 'walk'])
+    expect(editableCategories(old)).toEqual([{ id: 'health', name: 'Cuerpo' }])
+    expect(applyDueTasks(old, MON)).toBe(old)
+    expect(applyDueTasks(old, '2026-12-20').tasks.map((t) => t.id)).toEqual(['water', 'walk'])
   })
 
   it('a pending plan survives a backup and restore', () => {
-    const pending = scheduleTaskChanges(base(), plan([water, walk]), '2099-01-01') // not due yet, whatever today is
-    const back = parseBackup(copyOf(pending))
-    expect(back.tasksNext.map((t) => t.id)).toEqual(['water', 'walk'])
+    const pending = { ...base(), tasksNext: [water, walk], tasksNextFrom: '2099-01-01' }
+    expect(parseBackup(copyOf(pending)).tasksNext.map((t) => t.id)).toEqual(['water', 'walk'])
   })
 })
 
